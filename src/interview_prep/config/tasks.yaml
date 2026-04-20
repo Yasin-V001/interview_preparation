@@ -1,0 +1,96 @@
+analyze_resume_task:
+  description: |
+    Analyze the candidate's resume in the context of the target job description to extract interview-relevant insights.
+    
+    Your analysis should:
+    1. Identify the candidate's strongest experience and achievements
+    2. Map their background to the job requirements 
+    3. Extract compelling talking points they should emphasize
+    4. Identify potential gaps or weaknesses that may come up
+    5. Focus on what makes this candidate unique for this role
+    
+    Be specific and factual. Avoid generic praise. The goal is to help the candidate position themselves effectively.
+    
+    Return a structured ResumeSummary with all required fields populated.
+  expected_output: |
+    A ResumeSummary object containing:
+    - candidate_background: Brief summary of professional background
+    - core_strengths: List of key differentiating strengths
+    - relevant_experience: List of experience most relevant to the role
+    - candidate_talking_points: List of specific points to emphasize
+    - possible_gaps: List of potential gaps to prepare for
+
+analyze_jd_task:
+  description: |
+    Analyze the job description to extract both explicit requirements and implicit expectations for the role.
+    
+    Your analysis should:
+    1. Extract the role title and key responsibilities
+    2. Identify must-have vs nice-to-have skills
+    3. Uncover hidden expectations not explicitly stated
+    4. Predict likely interview focus areas based on the JD language
+    5. Identify what the company is really looking for beyond the surface requirements
+    
+    Read between the lines to understand what success in this role actually requires.
+    
+    Return a structured JDSummary with all required fields populated.
+  expected_output: |
+    A JDSummary object containing:
+    - role_title: Extracted role title
+    - must_have_skills: List of non-negotiable skills
+    - nice_to_have_skills: List of preferred but not required skills
+    - responsibilities: List of key responsibilities
+    - hidden_expectations: List of implicit requirements
+    - interview_focus_areas: List of likely interview themes
+
+research_company_task:
+  description: |
+    Research the company to find interview-relevant context and recent developments.
+    
+    Your research should:
+    1. Provide a brief company overview and market position
+    2. Identify key products/services relevant to the role
+    3. Provide industry context and competitive landscape
+    4. Find recent trends, news, or developments the candidate should know
+    5. Filter for information specifically relevant to the target role
+    6. Provide company CEO, CTO, and other key leadership detailed information
+    
+    Focus on what demonstrates informed interest and cultural fit. Avoid generic company facts that don't help the candidate.
+    
+    Return a structured CompanySummary with all required fields populated.
+  expected_output: |
+    A CompanySummary object containing:
+    - company_overview: Brief company and market position summary
+    - company_products_or_services: List of key offerings
+    - industry_context: Industry landscape and company position
+    - recent_trends: List of relevant recent developments
+    - role_relevant_context: List of role-specific company insights
+    - key_leadership: List of key leadership information
+
+synthesize_interview_summary_task:
+  description: |
+    Synthesize all previous analyses into a comprehensive interview preparation brief.
+    
+    Your synthesis should:
+    1. Combine resume insights with JD requirements to assess fit
+    2. Integrate company context to show cultural alignment
+    3. Identify likely interview questions based on all data points
+    4. Provide specific talking points that address gaps and highlight strengths
+    5. Create a concise prompt-ready summary for quick reference
+    
+    The output should be actionable and directly useful for interview preparation. Focus on what the candidate should actually prepare to discuss.
+    
+    Return a structured InterviewSummary with all required fields populated.
+  expected_output: |
+    An InterviewSummary object containing:
+    - candidate_profile_summary: High-level candidate positioning
+    - role_summary: What the role entails and success looks like
+    - company_summary: Why the company matters for this role
+    - recent_company_trends: Recent developments to know
+    - candidate_role_fit: Assessment of role alignment
+    - candidate_company_fit_context: How background aligns with company direction
+    - likely_interview_focus_areas: Specific areas to prepare for
+    - likely_questions: Questions to expect
+    - suggested_talking_points: Points to prepare and emphasize
+    - risks_or_gaps_to_prepare_for: Areas to have ready responses for
+    - final_prompt_summary: Quick reference summary paragraph
