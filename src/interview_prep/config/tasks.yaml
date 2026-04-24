@@ -45,22 +45,22 @@ analyze_jd_task:
 
 research_company_task:
   description: |
-    Research the company to find interview-relevant context and recent developments.
+    Research the company named {company_name} to find interview-relevant context and recent developments.
     
     Your research should:
-    1. Provide a brief company overview and market position
-    2. Identify key products/services relevant to the role
-    3. Provide industry context and competitive landscape
-    4. Find recent trends, news, or developments the candidate should know
-    5. Filter for information specifically relevant to the target role
-    6. Provide company CEO, CTO, and other key leadership detailed information
+    1. Provide a brief company overview and market position for {company_name}
+    2. Identify key products/services relevant to the role at {company_name}
+    3. Provide industry context and competitive landscape for {company_name}
+    4. Find recent trends, news, or developments about {company_name} that the candidate should know
+    5. Filter for information specifically relevant to the target role at {company_name}
+    6. Provide company CEO, CTO, and other key leadership detailed information for {company_name}
     
-    Focus on what demonstrates informed interest and cultural fit. Avoid generic company facts that don't help the candidate.
+    Focus on what demonstrates informed interest and cultural fit for {company_name}. Avoid generic company facts that don't help the candidate.
     
     Return a structured CompanySummary with all required fields populated.
   expected_output: |
     A CompanySummary object containing:
-    - company_overview: Brief company and market position summary
+    - company_overview: Company name and founding information, brief company and market position summary
     - company_products_or_services: List of key offerings
     - industry_context: Industry landscape and company position
     - recent_trends: List of relevant recent developments
@@ -85,7 +85,7 @@ synthesize_interview_summary_task:
     An InterviewSummary object containing:
     - candidate_profile_summary: High-level candidate positioning
     - role_summary: What the role entails and success looks like
-    - company_summary: Why the company matters for this role
+    - company_summary: Detailed information of company context relevant to the interview
     - recent_company_trends: Recent developments to know
     - candidate_role_fit: Assessment of role alignment
     - candidate_company_fit_context: How background aligns with company direction
