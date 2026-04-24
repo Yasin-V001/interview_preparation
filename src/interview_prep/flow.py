@@ -11,7 +11,7 @@ from typing import Dict, Any
 from crewai.flow import Flow
 from crewai.flow.flow import listen, start
 
-from .models import InterviewPrepState, ResumeSummary, JDSummary, CompanySummary, InterviewSummary
+from .models import InterviewPrepState, InterviewSummary
 from .crews.resume_analysis_crew import ResumeAnalysisCrew
 from .crews.jd_analysis_crew import JDAnalysisCrew
 from .crews.company_research_crew import CompanyResearchCrew
@@ -173,6 +173,7 @@ class InterviewPrepFlow(Flow[InterviewPrepState]):
             
             # Store result in state
             self.state.company_summary = company_summary
+            print(f"Company research result: {company_summary}")
             
             logger.info("Company research completed successfully")
             return self.state
@@ -220,7 +221,10 @@ class InterviewPrepFlow(Flow[InterviewPrepState]):
             )
             
             # Store result in state
-            self.state.interview_summary = interview_summary
+            self.state.interview_summary = {"interview_summary": interview_summary,
+                                            "company_summary": self.state.company_summary,
+                                            "resume_summary": self.state.resume_summary,
+                                            "jd_summary": self.state.jd_summary}
             
             logger.info("Interview summary synthesis completed successfully")
             return self.state

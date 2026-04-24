@@ -45,7 +45,8 @@ class CompanyResearchCrew:
             config=self.agents_config['company_researcher'],
             llm=self.llm,
             tools=[SerperDevTool(), ScrapeWebsiteTool()],
-            verbose=True
+            verbose=True,
+            max_iter=10
         )
     
     @property
@@ -64,8 +65,8 @@ class CompanyResearchCrew:
         return Crew(
             agents=[self.company_researcher],
             tasks=[self.research_company_task],
-            verbose=True,
-            process="sequential"
+            # verbose=True,
+            process="sequential",
         )
     
     def research_company(self, company_name: str, job_description: str) -> CompanySummary:
@@ -87,9 +88,11 @@ class CompanyResearchCrew:
         }
         
         try:
+
+            print(f"Prepared inputs for company research:11111111111111111111111111111111111 {inputs['company_name']}")
             # Execute the crew
             result = self.crew.kickoff(inputs=inputs)
-            
+            print(f"Raw company research result: {result}")
             # Extract the structured output
             if hasattr(result, 'raw') and result.raw:
                 # Parse the raw output into CompanySummary
