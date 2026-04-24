@@ -180,3 +180,18 @@ class InterviewPrepState(BaseModel):
     interview_summary: Optional[InterviewSummary] = Field(
         default=None, description="Final synthesized interview preparation summary."
     )
+
+
+class InterviewPrepRequest(BaseModel):
+    """Request model for interview preparation API endpoint."""
+
+    resume_text: str = Field(..., description="Resume text content.")
+    job_description: str = Field(..., description="Job description text.")
+    company_name: str = Field(..., description="Company name.")
+
+
+class InterviewPrepResponse(BaseModel):
+    """Response model for interview preparation API endpoint."""
+
+    status: str = Field(..., description="Status of the request (success/error).")
+    summary: dict = Field(..., description="Interview preparation summary data.")

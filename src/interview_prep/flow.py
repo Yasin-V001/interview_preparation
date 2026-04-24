@@ -6,7 +6,6 @@ and parallel execution where appropriate.
 """
 
 import logging
-from typing import Dict, Any
 
 from crewai.flow import Flow
 from crewai.flow.flow import listen, start
