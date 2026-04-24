@@ -5,11 +5,13 @@ description = "Interview Preparation Agent using CrewAI Flow"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "crewai>=0.80.0",
+    "crewai[google-genai,litellm]>=0.80.0",
     "crewai-tools>=0.17.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
     "python-dotenv>=1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
 ]
 
 [project.optional-dependencies]
@@ -37,3 +39,4 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+pythonpath = ["src"]

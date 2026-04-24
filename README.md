@@ -93,13 +93,82 @@ interview_prep_agent/
 
 ## Running Locally
 
+### Option 1: CLI (Original)
+
 Run the main entrypoint:
 
 ```bash
-python -m src.interview_prep.main
+uv run --project . -- python -m interview_prep.main
 ```
 
 This will execute the flow with sample resume, job description, and company inputs. You can modify `main.py` to use your own inputs.
+
+### Option 2: Web UI (New)
+
+The project now includes a web frontend with a FastAPI backend.
+
+#### Backend Setup
+
+1. Install backend dependencies:
+```bash
+pip install -e ".[dev]"
+```
+
+2. Ensure your `.env` file has the required API keys:
+```bash
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+```
+
+3. Start the FastAPI server:
+```bash
+uv run --project . -- uvicorn interview_prep.api.app:app --app-dir src --reload --host 0.0.0.0 --port 8000
+```
+
+The API will be available at `http://localhost:8000`
+
+#### Frontend Setup
+
+1. Navigate to the frontend directory:
+```bash
+cd frontend
+```
+
+2. Install frontend dependencies:
+```bash
+npm install
+```
+
+3. Create environment file:
+```bash
+cp .env.example .env.local
+```
+
+4. Start the Next.js development server:
+```bash
+npm run dev
+```
+
+The frontend will be available at `http://localhost:3000`
+
+#### API Endpoints
+
+- `GET /api/health` - Health check endpoint
+- `POST /api/interview-prep` - Run interview preparation workflow
+
+#### Running Both Services
+
+For development, run both the backend and frontend in separate terminals:
+
+Terminal 1 (Backend):
+```bash
+uv run --project . -- uvicorn interview_prep.api.app:app --app-dir src --reload --host 0.0.0.0 --port 8000
+```
+
+Terminal 2 (Frontend):
+```bash
+cd frontend
+npm run dev
+```
 
 ## How It Works
 

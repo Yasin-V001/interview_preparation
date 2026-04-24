@@ -228,7 +228,7 @@ class TestAllCrewsIntegration:
                 assert hasattr(task, 'description')
                 assert hasattr(task, 'expected_output')
     
-    @patch('src.interview_prep.settings.settings.openai_api_key', 'test-key')
+    @patch('interview_prep.settings.settings.openrouter_api_key', 'test-key')
     def test_crews_with_mock_settings(self):
         """Test crews can be initialized with mock settings."""
         # This test ensures crews work even when settings are mocked

@@ -78,7 +78,7 @@ class TestInterviewPrepFlow:
         with pytest.raises(ValueError, match="Company name is required"):
             flow.prepare_inputs()
     
-    @patch('src.interview_prep.crews.resume_analysis_crew.ResumeAnalysisCrew.analyze_resume')
+    @patch('interview_prep.crews.resume_analysis_crew.ResumeAnalysisCrew.analyze_resume')
     def test_analyze_resume_success(self, mock_analyze):
         """Test successful resume analysis."""
         # Mock the crew response
@@ -108,7 +108,7 @@ class TestInterviewPrepFlow:
             job_description="Sample job description"
         )
     
-    @patch('src.interview_prep.crews.jd_analysis_crew.JDAnalysisCrew.analyze_job_description')
+    @patch('interview_prep.crews.jd_analysis_crew.JDAnalysisCrew.analyze_job_description')
     def test_analyze_jd_success(self, mock_analyze):
         """Test successful job description analysis."""
         # Mock the crew response
@@ -139,7 +139,7 @@ class TestInterviewPrepFlow:
             company_name="Sample Company"
         )
     
-    @patch('src.interview_prep.crews.company_research_crew.CompanyResearchCrew.research_company')
+    @patch('interview_prep.crews.company_research_crew.CompanyResearchCrew.research_company')
     def test_research_company_success(self, mock_research):
         """Test successful company research."""
         # Mock the crew response
@@ -169,7 +169,7 @@ class TestInterviewPrepFlow:
             job_description="Sample job description"
         )
     
-    @patch('src.interview_prep.crews.summary_synthesis_crew.SummarySynthesisCrew.synthesize_summary')
+    @patch('interview_prep.crews.summary_synthesis_crew.SummarySynthesisCrew.synthesize_summary')
     def test_synthesize_summary_success(self, mock_synthesize):
         """Test successful summary synthesis."""
         # Setup state with all required summaries

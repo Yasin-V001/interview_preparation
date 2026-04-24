@@ -31,6 +31,10 @@ class CompanyResearchCrew:
     
     def __init__(self):
         """Initialize the Company Research Crew."""
+        if not settings.openrouter_api_key:
+            raise RuntimeError(
+                "OPENROUTER_API_KEY is not configured. Set it in your backend environment."
+            )
         self.llm = LLM(
             model=settings.model_name,
             api_key=settings.openrouter_api_key,

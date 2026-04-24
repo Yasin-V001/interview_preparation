@@ -20,8 +20,10 @@ class Settings(BaseSettings):
     )
 
     # LLM Configuration
-    openrouter_api_key: str = Field(..., description="OpenRouter API key for LLM operations")
-    openrouter_model_name: str = Field(default="openai/gpt-4o", description="OpenRouter model to use")
+    openrouter_api_key: Optional[str] = Field(
+        default=None, description="OpenRouter API key for LLM operations"
+    )
+    openrouter_model_name: str = Field(default="openai/gpt-4o-mini", description="OpenRouter model to use")
     model_name: str = Field(default="openai/gpt-4o-mini", description="LLM model to use")
     temperature: float = Field(default=0.7, description="LLM temperature for generation")
     max_retries: int = Field(default=3, description="Maximum retry attempts for LLM calls")
@@ -37,6 +39,10 @@ class Settings(BaseSettings):
     # Application Settings
     log_level: str = Field(default="INFO", description="Logging level")
     debug_mode: bool = Field(default=False, description="Enable debug logging")
+    frontend_url: str = Field(
+        default="http://localhost:3000",
+        description="Allowed frontend origin(s) for CORS, comma separated"
+    )
 
 
 # Global settings instance
