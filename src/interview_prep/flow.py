@@ -10,12 +10,14 @@ import logging
 from crewai.flow import Flow
 from crewai.flow.flow import listen, start
 
-from .models import InterviewPrepState, InterviewSummary
+from .schemas.interveiw import InterviewPrepState, InterviewSummary
 from .crews.resume_analysis_crew import ResumeAnalysisCrew
 from .crews.jd_analysis_crew import JDAnalysisCrew
 from .crews.company_research_crew import CompanyResearchCrew
 from .crews.summary_synthesis_crew import SummarySynthesisCrew
 from .utils import validate_input, clean_text
+from .rag.service import RAGService
+from .settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +47,16 @@ class InterviewPrepFlow(Flow[InterviewPrepState]):
         self.company_crew = CompanyResearchCrew()
         self.synthesis_crew = SummarySynthesisCrew()
         
+        # Initialize RAG service (lazy)
+        self.rag_service = None
+        
         logger.info("InterviewPrepFlow initialized with all crews")
+    
+    def _get_rag_service(self) -> RAGService:
+        """Get or create RAG service instance."""
+        if self.rag_service is None:
+            self.rag_service = RAGService(api_key=settings.openrouter_api_key)
+        return self.rag_service
     
     @start()
     def prepare_inputs(self) -> InterviewPrepState:
@@ -92,6 +103,44 @@ class InterviewPrepFlow(Flow[InterviewPrepState]):
         except Exception as e:
             logger.error(f"Error in input preparation: {e}")
             raise
+    
+    @listen(prepare_inputs)
+    def retrieve_rag_context(self) -> InterviewPrepState:
+        """Retrieve context from RAG knowledge base if session_id is provided.
+        
+        This runs in parallel with the analysis stages to gather additional
+        context from the knowledge base.
+        
+        Returns:
+            Updated state with RAG context if available
+        """
+        if not self.state.session_id:
+            logger.info("No session_id provided, skipping RAG context retrieval")
+            return self.state
+        
+        logger.info(f"Retrieving RAG context for session {self.state.session_id}")
+        
+        try:
+            rag_service = self._get_rag_service()
+            rag_context = rag_service.get_interview_prep_context(
+                session_id=self.state.session_id,
+                resume_text=self.state.resume_text,
+                jd_text=self.state.job_description,
+                company_name=self.state.company_name
+            )
+            
+            if rag_context:
+                self.state.rag_context = rag_context
+                logger.info(f"RAG context retrieved successfully ({len(rag_context)} characters)")
+            else:
+                logger.info("No RAG context retrieved from knowledge base")
+            
+            return self.state
+            
+        except Exception as e:
+            logger.warning(f"Error retrieving RAG context: {e}")
+            # Continue without RAG context
+            return self.state
     
     @listen(prepare_inputs)
     def analyze_resume(self) -> InterviewPrepState:
@@ -164,10 +213,11 @@ class InterviewPrepFlow(Flow[InterviewPrepState]):
         logger.info(f"Starting company research for {self.state.company_name}")
         
         try:
-            # Execute company research
+            # Execute company research with RAG context if available
             company_summary = self.company_crew.research_company(
                 company_name=self.state.company_name,
-                job_description=self.state.job_description
+                job_description=self.state.job_description,
+                rag_context=self.state.rag_context
             )
             
             # Store result in state

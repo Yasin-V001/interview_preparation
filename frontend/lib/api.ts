@@ -1,4 +1,13 @@
-import { InterviewPrepRequest, InterviewPrepResponse, HealthResponse } from '@/types/interview';
+import {
+  InterviewPrepRequest,
+  InterviewPrepResponse,
+  HealthResponse,
+  WikipediaIngestRequest,
+  WikipediaIngestResponse,
+  PDFIngestResponse,
+  KnowledgeQueryRequest,
+  KnowledgeQueryResponse,
+} from '@/types/interview';
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 
@@ -61,6 +70,88 @@ export async function runInterviewPrep(payload: InterviewPrepRequest): Promise<I
     // }
 
     return responseData as InterviewPrepResponse;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Unknown error occurred');
+  }
+}
+
+export async function ingestWikipedia(
+  payload: WikipediaIngestRequest
+): Promise<WikipediaIngestResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/knowledge/ingest/wiki`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+      throw new Error(errorData.detail || 'Wikipedia ingestion failed');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Unknown error occurred');
+  }
+}
+
+export async function ingestPDF(
+  sessionId: string,
+  files: File[],
+  companyName?: string
+): Promise<PDFIngestResponse> {
+  try {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
+    formData.append('session_id', sessionId);
+    if (companyName) formData.append('company_name', companyName);
+
+    const response = await fetch(`${API_BASE_URL}/api/knowledge/ingest/pdf`, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+      throw new Error(errorData.detail || 'PDF ingestion failed');
+    }
+
+    return await response.json();
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Unknown error occurred');
+  }
+}
+
+export async function queryKnowledgeBase(
+  payload: KnowledgeQueryRequest
+): Promise<KnowledgeQueryResponse> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/knowledge/query`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+      throw new Error(errorData.detail || 'Query failed');
+    }
+
+    return await response.json();
   } catch (error) {
     if (error instanceof Error) {
       throw error;

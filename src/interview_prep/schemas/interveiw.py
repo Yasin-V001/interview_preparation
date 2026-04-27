@@ -167,6 +167,7 @@ class InterviewPrepState(BaseModel):
     resume_text: str = Field(default="", description="Raw resume text input.")
     job_description: str = Field(default="", description="Raw job description input.")
     company_name: str = Field(default="", description="Company name input.")
+    session_id: Optional[str] = Field(default=None, description="Optional session ID for RAG context.")
 
     resume_summary: Optional[ResumeSummary] = Field(
         default=None, description="Output from resume analysis stage."
@@ -180,6 +181,9 @@ class InterviewPrepState(BaseModel):
     interview_summary: Optional[InterviewSummary] = Field(
         default=None, description="Final synthesized interview preparation summary."
     )
+    rag_context: Optional[str] = Field(
+        default=None, description="Retrieved context from RAG knowledge base."
+    )
 
 
 class InterviewPrepRequest(BaseModel):
@@ -188,6 +192,7 @@ class InterviewPrepRequest(BaseModel):
     resume_text: str = Field(..., description="Resume text content.")
     job_description: str = Field(..., description="Job description text.")
     company_name: str = Field(..., description="Company name.")
+    session_id: Optional[str] = Field(None, description="Optional session ID for RAG context retrieval.")
 
 
 class InterviewPrepResponse(BaseModel):

@@ -14,7 +14,7 @@ from crewai.llm import LLM
 from crewai.project import agent, task, crew
 from pathlib import Path
 
-from ..models import CompanySummary
+from ..schemas.interveiw import CompanySummary
 from ..settings import settings
 
 logger = logging.getLogger(__name__)
@@ -69,12 +69,13 @@ class CompanyResearchCrew:
             process="sequential",
         )
     
-    def research_company(self, company_name: str, job_description: str) -> CompanySummary:
+    def research_company(self, company_name: str, job_description: str, rag_context: str = None) -> CompanySummary:
         """Research company and return structured summary.
         
         Args:
             company_name: The company name to research
             job_description: The job description for context filtering
+            rag_context: Optional RAG context from knowledge base
             
         Returns:
             CompanySummary with interview-relevant insights
@@ -86,6 +87,11 @@ class CompanyResearchCrew:
             "company_name": company_name,
             "job_description": job_description
         }
+        
+        # Add RAG context if available
+        if rag_context:
+            inputs["rag_context"] = rag_context
+            logger.info(f"RAG context provided ({len(rag_context)} characters)")
         
         try:
             # Execute the crew

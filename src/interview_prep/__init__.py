@@ -8,7 +8,7 @@ __version__ = "0.1.0"
 __author__ = "Interview Prep Team"
 
 from .flow import InterviewPrepFlow
-from .models import InterviewPrepState, ResumeSummary, JDSummary, CompanySummary, InterviewSummary
+from .schemas.interveiw import InterviewPrepState, ResumeSummary, JDSummary, CompanySummary, InterviewSummary
 
 __all__ = [
     "InterviewPrepFlow",

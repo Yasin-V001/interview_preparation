@@ -13,6 +13,7 @@ export default function InterviewPrepForm({ onSubmit, isLoading }: InterviewPrep
     resume_text: '',
     job_description: '',
     company_name: '',
+    session_id: '',
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof InterviewPrepRequest, string>>>({});
@@ -108,6 +109,24 @@ export default function InterviewPrepForm({ onSubmit, isLoading }: InterviewPrep
         {errors.company_name && (
           <p className="mt-1 text-sm text-red-600">{errors.company_name}</p>
         )}
+      </div>
+
+      <div>
+        <label htmlFor="sessionId" className="block text-sm font-medium text-gray-700 mb-2">
+          Session ID (Optional - for RAG context)
+        </label>
+        <input
+          id="sessionId"
+          type="text"
+          value={formData.session_id || ''}
+          onChange={(e) => handleChange('session_id', e.target.value)}
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="Enter session ID if you have ingested documents"
+          disabled={isLoading}
+        />
+        <p className="mt-1 text-sm text-gray-500">
+          Use the Knowledge Base section below to ingest documents first
+        </p>
       </div>
 
       <button
