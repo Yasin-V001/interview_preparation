@@ -14,7 +14,11 @@ class RAGConfig:
     # Storage paths
     BASE_STORAGE_DIR: Path = Path(__file__).parent.parent.parent.parent / "storage"
     UPLOADS_DIR: Path = BASE_STORAGE_DIR / "uploads"
+    CHROMA_DIR: Path = BASE_STORAGE_DIR / "chroma"
     INDEXES_DIR: Path = BASE_STORAGE_DIR / "indexes"
+    
+    # ChromaDB settings
+    CHROMA_COLLECTION_NAME: str = "interview_prep_knowledge"
     
     # Chunking settings
     CHUNK_SIZE: int = 800
@@ -52,3 +56,4 @@ class RAGConfig:
         """Ensure all storage directories exist."""
         cls.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
         cls.INDEXES_DIR.mkdir(parents=True, exist_ok=True)
+        cls.CHROMA_DIR.mkdir(parents=True, exist_ok=True)

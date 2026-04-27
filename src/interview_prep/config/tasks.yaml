@@ -53,7 +53,7 @@ research_company_task:
     3. Provide industry context and competitive landscape for {company_name}
     4. Find recent trends, news, or developments about {company_name} that the candidate should know
     5. Filter for information specifically relevant to the target role at {company_name}
-    6. Provide company CEO, CTO, and other key leadership detailed information for {company_name}
+    6. Provide company CEO, CTO, and recruiting manager's detailed information including LinkedIn profiles, age, country, favorite_activities for {company_name}
     
     Focus on what demonstrates informed interest and cultural fit for {company_name}. Avoid generic company facts that don't help the candidate.
     
@@ -65,7 +65,7 @@ research_company_task:
     - industry_context: Industry landscape and company position
     - recent_trends: List of relevant recent developments
     - role_relevant_context: List of role-specific company insights
-    - key_leadership: List of key leadership information
+    - key_leadership: List of company CEO, CTO, and recruiting manager's detailed information including LinkedIn profiles, age, country, favorite_activities
 
 synthesize_interview_summary_task:
   description: |

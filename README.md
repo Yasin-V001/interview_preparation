@@ -29,11 +29,14 @@ The final output includes:
 
 ### RAG Knowledge Base
 
-The system includes a RAG (Retrieval-Augmented Generation) module using LlamaIndex for enhanced company research:
+The system includes a RAG (Retrieval-Augmented Generation) module using LlamaIndex and ChromaDB for enhanced company research:
 
 - **PDF Ingestion**: Upload PDF documents (company reports, product docs, etc.) to build a knowledge base
 - **Wikipedia Ingestion**: Load Wikipedia pages for company and industry context
-- **Persistent Storage**: Indexes are stored locally and reused across sessions
+- **ChromaDB Storage**: Persistent vector database for efficient storage and retrieval
+- **Append Mode**: New documents are appended to existing knowledge base without rebuilding
+- **Metadata Filtering**: Query results are filtered by session_id for isolation
+- **Duplicate Prevention**: Uses source_id to prevent duplicate document ingestion
 - **Context Retrieval**: Retrieved context is automatically integrated into the company research stage
 - **Query Interface**: Test the knowledge base with natural language queries
 
@@ -75,8 +78,9 @@ interview_prep_agent/
         │   ├── __init__.py
         │   ├── config.py        # RAG configuration
         │   ├── loaders.py      # PDF and Wikipedia loaders
-        │   ├── index_manager.py # Vector index management
-        │   ├── retriever.py     # Context retrieval
+        │   ├── vector_store.py  # ChromaDB vector store management
+        │   ├── index_manager.py # Vector index management with ChromaDB
+        │   ├── retriever.py     # Context retrieval with metadata filtering
         │   └── service.py       # High-level RAG service
         ├── routes/
         │   └── knowledge.py     # Knowledge API endpoints
@@ -109,6 +113,12 @@ interview_prep_agent/
    - Add the key to your `.env` file
    
    Note: OpenRouter is used for both LLM operations and RAG embeddings, so only one API key is required.
+   
+   **ChromaDB Storage:**
+   - ChromaDB is used as the persistent vector database for the RAG system
+   - Vector data is stored in `backend/storage/chroma/`
+   - The collection name is `interview_prep_knowledge`
+   - No additional configuration is needed for ChromaDB
 
 ## Running Locally
 
@@ -178,6 +188,8 @@ curl -X POST "http://localhost:8000/api/knowledge/ingest/pdf" \
   -F "session_id=demo-procore" \
   -F "company_name=Procore"
 ```
+
+Note: PDFs are stored in `backend/storage/uploads/{session_id}/` and vectors are stored in ChromaDB at `backend/storage/chroma/`. Subsequent uploads with the same session_id will append to the existing knowledge base.
 
 #### Query Knowledge Base
 

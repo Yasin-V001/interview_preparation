@@ -36,14 +36,16 @@ class RAGService:
         self,
         session_id: str,
         files: List[UploadFile],
-        company_name: Optional[str] = None
+        company_name: Optional[str] = None,
+        replace_existing: bool = False
     ) -> Dict[str, Any]:
-        """Ingest PDF files into the knowledge base.
+        """Ingest PDF files into the ChromaDB knowledge base.
         
         Args:
             session_id: The session identifier
             files: List of uploaded PDF files
             company_name: Optional company name for metadata
+            replace_existing: If True, replace existing documents with same source_id
             
         Returns:
             Dictionary with ingestion status and details
@@ -52,6 +54,10 @@ class RAGService:
             Exception: If ingestion fails
         """
         logger.info(f"Ingesting {len(files)} PDF files for session {session_id}")
+        
+        # Validate session_id
+        if not session_id or not session_id.strip():
+            raise ValueError("session_id is required")
         
         # Save uploaded files
         upload_dir = RAGConfig.get_upload_dir(session_id)
@@ -82,49 +88,44 @@ class RAGService:
         if not documents:
             raise ValueError("No documents could be loaded from the uploaded PDFs")
         
-        # Load existing index if available
-        existing_index = self.index_manager.load_index(session_id)
-        
-        if existing_index:
-            # Update existing index with new documents
-            logger.info("Updating existing index with new documents")
-            # For simplicity, we'll recreate the index with all documents
-            # In production, you might want to use insert() method
-            index = self.index_manager.create_or_update_index(
-                session_id,
-                documents,
-                company_name
-            )
-        else:
-            # Create new index
-            logger.info("Creating new index")
-            index = self.index_manager.create_or_update_index(
-                session_id,
-                documents,
-                company_name
-            )
-        
-        index_path = RAGConfig.get_index_dir(session_id)
+        # Insert documents into ChromaDB with metadata
+        total_nodes = 0
+        for file_path in saved_files:
+            file_name = file_path.name
+            file_docs = [doc for doc in documents if file_name in str(doc.metadata.get("file_name", ""))]
+            
+            if file_docs:
+                nodes_inserted = self.index_manager.create_or_update_index(
+                    session_id=session_id,
+                    documents=file_docs,
+                    company_name=company_name,
+                    source_type="pdf",
+                    source_name=file_name,
+                    replace_existing=replace_existing
+                )
+                total_nodes += nodes_inserted
         
         return {
             "status": "success",
             "session_id": session_id,
             "documents_ingested": len(documents),
-            "index_path": str(index_path),
+            "nodes_inserted": total_nodes,
         }
     
     def ingest_wikipedia(
         self,
         session_id: str,
         pages: List[str],
-        company_name: Optional[str] = None
+        company_name: Optional[str] = None,
+        replace_existing: bool = False
     ) -> Dict[str, Any]:
-        """Ingest Wikipedia pages into the knowledge base.
+        """Ingest Wikipedia pages into the ChromaDB knowledge base.
         
         Args:
             session_id: The session identifier
             pages: List of Wikipedia page titles
             company_name: Optional company name for metadata
+            replace_existing: If True, replace existing documents with same source_id
             
         Returns:
             Dictionary with ingestion status and details
@@ -133,6 +134,10 @@ class RAGService:
             Exception: If ingestion fails
         """
         logger.info(f"Ingesting {len(pages)} Wikipedia pages for session {session_id}")
+        
+        # Validate session_id
+        if not session_id or not session_id.strip():
+            raise ValueError("session_id is required")
         
         if not pages:
             raise ValueError("No Wikipedia pages specified")
@@ -143,30 +148,25 @@ class RAGService:
         if not documents:
             raise ValueError("No documents could be loaded from Wikipedia")
         
-        # Load existing index if available
-        existing_index = self.index_manager.load_index(session_id)
-        
-        if existing_index:
-            # Update existing index with new documents
-            logger.info("Updating existing index with Wikipedia documents")
-            index = self.index_manager.create_or_update_index(
-                session_id,
-                documents,
-                company_name
+        # Insert documents into ChromaDB with metadata
+        total_nodes = 0
+        for doc in documents:
+            page_name = doc.metadata.get("page_name", "unknown")
+            nodes_inserted = self.index_manager.create_or_update_index(
+                session_id=session_id,
+                documents=[doc],
+                company_name=company_name,
+                source_type="wiki",
+                source_name=page_name,
+                replace_existing=replace_existing
             )
-        else:
-            # Create new index
-            logger.info("Creating new index from Wikipedia documents")
-            index = self.index_manager.create_or_update_index(
-                session_id,
-                documents,
-                company_name
-            )
+            total_nodes += nodes_inserted
         
         return {
             "status": "success",
             "session_id": session_id,
             "pages_ingested": len(documents),
+            "nodes_inserted": total_nodes,
         }
     
     def query_knowledge_base(
