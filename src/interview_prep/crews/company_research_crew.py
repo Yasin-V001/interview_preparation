@@ -88,8 +88,6 @@ class CompanyResearchCrew:
         }
         
         try:
-
-            print(f"Prepared inputs for company research:11111111111111111111111111111111111 {inputs['company_name']}")
             # Execute the crew
             result = self.crew.kickoff(inputs=inputs)
             print(f"Raw company research result: {result}")
