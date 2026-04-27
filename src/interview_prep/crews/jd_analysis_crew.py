@@ -14,7 +14,7 @@ from crewai.project import CrewBase
 from crewai.llm import LLM
 from crewai.project import agent, task, crew
 
-from ..models import JDSummary
+from ..schemas.interveiw import JDSummary
 from ..settings import settings
 
 logger = logging.getLogger(__name__)

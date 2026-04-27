@@ -14,7 +14,7 @@ from crewai.project import CrewBase
 from crewai.llm import LLM
 from crewai.project import agent, task, crew
 
-from ..models import ResumeSummary
+from ..schemas.interveiw import ResumeSummary
 from ..settings import settings
 
 logger = logging.getLogger(__name__)

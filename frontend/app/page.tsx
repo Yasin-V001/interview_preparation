@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import InterviewPrepForm from '@/components/InterviewPrepForm';
 import LoadingSteps from '@/components/LoadingSteps';
+import KnowledgeBase from '@/components/KnowledgeBase';
 import { runInterviewPrep } from '@/lib/api';
 import { InterviewPrepRequest, InterviewPrepResponse } from '@/types/interview';
 
@@ -12,6 +13,7 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [showKnowledgeBase, setShowKnowledgeBase] = useState(false);
 
   const handleSubmit = async (data: InterviewPrepRequest) => {
     setIsLoading(true);
@@ -68,6 +70,17 @@ export default function Home() {
               </>
             )}
           </div>
+
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => setShowKnowledgeBase(!showKnowledgeBase)}
+              className="text-indigo-600 hover:text-indigo-700 font-medium"
+            >
+              {showKnowledgeBase ? 'Hide Knowledge Base' : 'Show Knowledge Base'}
+            </button>
+          </div>
+
+          {showKnowledgeBase && <KnowledgeBase />}
         </div>
       </div>
     </div>

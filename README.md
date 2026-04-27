@@ -8,11 +8,12 @@ The system takes three inputs:
 - Your resume text
 - A job description
 - A company name
+- (Optional) A session ID for RAG context from ingested documents
 
 It then:
 1. Analyzes your resume to identify strengths, relevant experience, and talking points
 2. Analyzes the job description to extract requirements, expectations, and interview themes
-3. Researches the company to find interview-relevant context and recent trends
+3. Researches the company to find interview-relevant context and recent trends (with optional RAG context)
 4. Synthesizes everything into a structured interview-preparation summary
 
 The final output includes:
@@ -25,6 +26,16 @@ The final output includes:
 - Expected questions and suggested talking points
 - Risks and gaps to prepare for
 - A prompt-ready summary paragraph
+
+### RAG Knowledge Base
+
+The system includes a RAG (Retrieval-Augmented Generation) module using LlamaIndex for enhanced company research:
+
+- **PDF Ingestion**: Upload PDF documents (company reports, product docs, etc.) to build a knowledge base
+- **Wikipedia Ingestion**: Load Wikipedia pages for company and industry context
+- **Persistent Storage**: Indexes are stored locally and reused across sessions
+- **Context Retrieval**: Retrieved context is automatically integrated into the company research stage
+- **Query Interface**: Test the knowledge base with natural language queries
 
 ## Architecture
 
@@ -46,7 +57,7 @@ interview_prep_agent/
 └── src/
     └── interview_prep/
         ├── __init__.py
-        ├── main.py              # Entry point for local execution
+        ├── main.py              # FastAPI entry point
         ├── flow.py              # InterviewPrepFlow orchestration
         ├── models.py            # Pydantic models for structured outputs
         ├── settings.py          # Configuration management
@@ -60,13 +71,19 @@ interview_prep_agent/
         ├── config/
         │   ├── agents.yaml      # Agent configurations
         │   └── tasks.yaml       # Task configurations
-        └── tools/
-            ├── __init__.py
-            └── company_research_tool.py
-└── tests/
-    ├── test_models.py
-    ├── test_flow.py
-    └── test_crews_smoke.py
+        ├── rag/
+        │   ├── __init__.py
+        │   ├── config.py        # RAG configuration
+        │   ├── loaders.py      # PDF and Wikipedia loaders
+        │   ├── index_manager.py # Vector index management
+        │   ├── retriever.py     # Context retrieval
+        │   └── service.py       # High-level RAG service
+        ├── routes/
+        │   └── knowledge.py     # Knowledge API endpoints
+        └── schemas/
+            └── knowledge.py     # Knowledge request/response models
+└── frontend/                  # Next.js frontend
+    └── ...
 ```
 
 ## Setup
@@ -80,7 +97,7 @@ interview_prep_agent/
    ```bash
    cp .env.example .env
    ```
-4. Edit `.env` to add your OpenRouter API key (required for LLM operations):
+4. Edit `.env` to add your API key (required for LLM operations):
    ```bash
    OPENROUTER_API_KEY=your_openrouter_api_key_here
    ```
@@ -90,16 +107,89 @@ interview_prep_agent/
    - Navigate to API Keys section
    - Create a new API key
    - Add the key to your `.env` file
+   
+   Note: OpenRouter is used for both LLM operations and RAG embeddings, so only one API key is required.
 
 ## Running Locally
 
-Run the main entrypoint:
+### Backend (FastAPI)
+
+Run the FastAPI server:
 
 ```bash
 python -m src.interview_prep.main
 ```
 
-This will execute the flow with sample resume, job description, and company inputs. You can modify `main.py` to use your own inputs.
+The API will be available at `http://localhost:8000`.
+
+### Frontend (Next.js)
+
+Navigate to the frontend directory and run:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will be available at `http://localhost:3000`.
+
+## API Endpoints
+
+### Health Check
+
+```bash
+curl http://localhost:8000/api/health
+```
+
+### Interview Preparation
+
+```bash
+curl -X POST "http://localhost:8000/api/interview-prep" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resume_text": "Your resume text here...",
+    "job_description": "Job description here...",
+    "company_name": "Company Name",
+    "session_id": "optional-session-id"
+  }'
+```
+
+### RAG Knowledge Base Endpoints
+
+#### Ingest Wikipedia Pages
+
+```bash
+curl -X POST "http://localhost:8000/api/knowledge/ingest/wiki" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "demo-procore",
+    "company_name": "Procore",
+    "pages": ["Procore", "Construction management software"]
+  }'
+```
+
+#### Ingest PDF Files
+
+```bash
+curl -X POST "http://localhost:8000/api/knowledge/ingest/pdf" \
+  -F "files=@document1.pdf" \
+  -F "files=@document2.pdf" \
+  -F "session_id=demo-procore" \
+  -F "company_name=Procore"
+```
+
+#### Query Knowledge Base
+
+```bash
+curl -X POST "http://localhost:8000/api/knowledge/query" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "session_id": "demo-procore",
+    "query": "What should I know before interviewing with Procore?",
+    "top_k": 5
+  }'
+```
 
 ## How It Works
 
@@ -108,12 +198,13 @@ This will execute the flow with sample resume, job description, and company inpu
 The `InterviewPrepFlow` uses CrewAI Flow to manage the pipeline:
 
 1. **prepare_inputs**: Normalizes and validates inputs (start method)
-2. **analyze_resume**: Calls ResumeAnalysisCrew (parallel branch)
-3. **analyze_jd**: Calls JDAnalysisCrew (parallel branch)
-4. **research_company**: Calls CompanyResearchCrew (parallel branch)
-5. **synthesize_summary**: Calls SummarySynthesisCrew (waits for all branches)
+2. **retrieve_rag_context**: Retrieves context from knowledge base if session_id provided (parallel branch)
+3. **analyze_resume**: Calls ResumeAnalysisCrew (parallel branch)
+4. **analyze_jd**: Calls JDAnalysisCrew (parallel branch)
+5. **research_company**: Calls CompanyResearchCrew with RAG context (parallel branch)
+6. **synthesize_summary**: Calls SummarySynthesisCrew (waits for all branches)
 
-The three analysis branches run in parallel after input preparation for efficiency.
+The analysis branches run in parallel after input preparation for efficiency. RAG context retrieval also runs in parallel with the analysis stages.
 
 ### Crews
 
@@ -121,7 +212,7 @@ Each crew is small and focused with one main agent and task:
 
 - **ResumeAnalysisCrew**: Extracts interview-relevant insights from your resume
 - **JDAnalysisCrew**: Maps job requirements and interview themes
-- **CompanyResearchCrew**: Researches company context relevant to the role
+- **CompanyResearchCrew**: Researches company context relevant to the role (with optional RAG context)
 - **SummarySynthesisCrew**: Combines all analyses into a cohesive brief
 
 ### Models
@@ -156,8 +247,8 @@ Example integration points are marked in the tool file.
 
 ## Future Roadmap
 
-- Add real web search integration for company research
-- Build a web UI or REST API endpoint
+- Add real web search integration for company research (beyond Wikipedia)
+- Support more document types (Word, web pages, etc.)
 - Add interview question generation based on specific focus areas
 - Support multiple resume versions for A/B testing
 - Add historical interview data tracking
@@ -165,6 +256,7 @@ Example integration points are marked in the tool file.
 - Add support for multiple LLM providers
 - Create specialized crews for technical vs behavioral interviews
 - Add interview simulation mode
+- Implement collaborative knowledge bases for teams
 
 ## Design Principles
 
@@ -174,6 +266,7 @@ Example integration points are marked in the tool file.
 - **Extensibility**: Easy to add new crews, tools, or integrations
 - **Production-ready**: Logging, error handling, and configuration management
 - **No magic**: Explicit, readable code with clear data flow
+- **RAG-first**: Knowledge base integration for enhanced context retrieval
 
 ## License
 
