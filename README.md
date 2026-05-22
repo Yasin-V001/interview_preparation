@@ -1,4 +1,4 @@
-# Interview Preparation Agent
+# TalentEval AI Agent
 
 A production-quality interview preparation system built with CrewAI Flow. The system analyzes your resume, job descriptions, and company research to generate targeted interview preparation briefs.
 
